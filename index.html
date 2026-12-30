@@ -303,10 +303,10 @@
 
       const fadeOut = 1 - clamp01((elapsed - 4400) / 600);
       const tiles = [
-        { num: "20", sym: "2", name: "Шинэ", color: "#38bdf8", delay: 120 },
+        { num: "He", sym: "2", name: "Шинэ", color: "#38bdf8", delay: 120 },
         { num: "00", sym: "0", name: "Амжилт", color: "#2dd4bf", delay: 280 },
-        { num: "27", sym: "2", name: "Нээлт", color: "#fde047", delay: 440 },
-        { num: "07", sym: "7", name: "Ирээдүй", color: "#a78bfa", delay: 600 }
+        { num: "He", sym: "2", name: "Нээлт", color: "#fde047", delay: 440 },
+        { num: "N", sym: "7", name: "Ирээдүй", color: "#a78bfa", delay: 600 }
       ];
       const startX = canvas.width * 0.56 - 216;
       tiles.forEach((tile, idx) => {
@@ -330,11 +330,11 @@
       ctx.textAlign = "center";
       ctx.fillStyle = "#f8fafc";
       ctx.font = "700 44px 'Segoe UI', system-ui, sans-serif";
-      ctx.fillText("Шинэ жилийн мэнд хүргэе!", canvas.width * 0.56, 445);
+      ctx.fillText("Шинэ жилийн мэнд хүргэе❤️", canvas.width * 0.56, 445);
 
       ctx.fillStyle = "#7dd3fc";
       ctx.font = "500 24px 'Segoe UI', system-ui, sans-serif";
-      ctx.fillText("Шинэ ондоо шинжлэх ухааны өндөр амжилт, гайхалтай нээлтүүд хүсье", canvas.width * 0.56, 495);
+      ctx.fillText("Шинэ ондоо шинжлэх ухааны өндөр амжилт, гайхалтай нээлтүүдийг хүсье", canvas.width * 0.56, 495);
       ctx.restore();
 
       ctx.fillStyle = "rgba(45, 212, 191, 0.9)";
