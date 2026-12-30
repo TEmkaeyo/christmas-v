@@ -251,4 +251,136 @@
           }
         }
       }
-      ctx
+      ctx.fillStyle = "rgba(125, 211, 252, 0.45)";
+      for (const n of nodes) {
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (const h of hexRings) {
+        drawBenzene(h.x, h.y, h.r, h.rot + elapsed * 0.001 * h.speed, 0.48);
+      }
+
+      const burstP = easeOutCubic(clamp01((elapsed - 200) / 1400));
+      const burstFade = 1 - clamp01((elapsed - 2200) / 1400);
+      if (burstP > 0 && burstFade > 0) {
+        ctx.save();
+        ctx.globalAlpha = burstFade * 0.85;
+        const cx = canvas.width * 0.56;
+        const cy = canvas.height * 0.36;
+        for (let i = 0; i < sparks.length; i++) {
+          const s = sparks[i];
+          const dist = burstP * s.speed * 1.35;
+          const x = cx + Math.cos(s.angle) * dist;
+          const y = cy + Math.sin(s.angle) * dist + burstP * burstP * 32;
+          ctx.fillStyle = i % 2 === 0 ? "#2dd4bf" : "#fde047";
+          ctx.beginPath();
+          ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      drawFlask(165, 505, elapsed * 0.001);
+      ctx.save();
+      for (const b of bubbles) {
+        b.y -= b.vy * dt;
+        const bx = b.x + Math.sin(elapsed * 0.005 + b.wobble) * 10;
+        if (b.y < 140) {
+          b.y = 515 + Math.random() * 55;
+          b.x = 128 + Math.random() * 74;
+        }
+        ctx.fillStyle = "rgba(94, 234, 212, 0.55)";
+        ctx.strokeStyle = "rgba(224, 242, 254, 0.7)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(bx, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      const fadeOut = 1 - clamp01((elapsed - 4400) / 600);
+      const tiles = [
+        { num: "20", sym: "2", name: "Шинэ", color: "#38bdf8", delay: 120 },
+        { num: "00", sym: "0", name: "Амжилт", color: "#2dd4bf", delay: 280 },
+        { num: "27", sym: "2", name: "Нээлт", color: "#fde047", delay: 440 },
+        { num: "07", sym: "7", name: "Ирээдүй", color: "#a78bfa", delay: 600 }
+      ];
+      const startX = canvas.width * 0.56 - 216;
+      tiles.forEach((tile, idx) => {
+        const p = easeOutCubic(clamp01((elapsed - tile.delay) / 600));
+        const yOff = (1 - p) * 34;
+        drawPeriodicTile(
+          startX + idx * 144,
+          295 + yOff,
+          122,
+          tile.num,
+          tile.sym,
+          tile.name,
+          tile.color,
+          p * fadeOut
+        );
+      });
+
+      const textP = easeOutCubic(clamp01((elapsed - 750) / 700));
+      ctx.save();
+      ctx.globalAlpha = textP * fadeOut;
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "700 44px 'Segoe UI', system-ui, sans-serif";
+      ctx.fillText("Шинэ жилийн мэнд хүргэе!", canvas.width * 0.56, 445);
+
+      ctx.fillStyle = "#7dd3fc";
+      ctx.font = "500 24px 'Segoe UI', system-ui, sans-serif";
+      ctx.fillText("Шинэ ондоо шинжлэх ухааны өндөр амжилт, гайхалтай нээлтүүд хүсье", canvas.width * 0.56, 495);
+      ctx.restore();
+
+      ctx.fillStyle = "rgba(45, 212, 191, 0.9)";
+      ctx.fillRect(0, canvas.height - 6, canvas.width * t, 6);
+
+      if (elapsed < DURATION) {
+        rafId = requestAnimationFrame(drawFrame);
+      }
+    }
+
+    function play() {
+      cancelAnimationFrame(rafId);
+      startTime = null;
+      rafId = requestAnimationFrame(drawFrame);
+    }
+
+    replayBtn.addEventListener("click", play);
+
+    dlBtn.addEventListener("click", () => {
+      if (typeof MediaRecorder === "undefined" || !canvas.captureStream) {
+        alert("Таны хөтөч дээр шууд видео бичих боломжгүй байна.");
+        return;
+      }
+      dlBtn.disabled = true;
+      dlBtn.textContent = "Бичиж байна...";
+      const stream = canvas.captureStream(60);
+      const recorder = new MediaRecorder(stream, { mimeType: "video/webm" });
+      const chunks = [];
+      recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: "video/webm" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "new_year_2027_chemistry.webm";
+        a.click();
+        URL.revokeObjectURL(url);
+        dlBtn.disabled = false;
+        dlBtn.textContent = "Видео (WebM) татах";
+      };
+      play();
+      recorder.start();
+      setTimeout(() => recorder.stop(), DURATION + 80);
+    });
+
+    play();
+  </script>
+</body>
+</html>
